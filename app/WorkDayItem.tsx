@@ -90,11 +90,14 @@ export default function WorkDayItem({ day, onDelete, onUpdate, sites }: WorkDayI
       <div className="flex-1 min-w-0 pr-3">
         <div className="flex items-center gap-2 mb-1">
           <p className="font-bold text-slate-800 capitalize">{format(parseISO(day.dateString), "EEE d MMM", { locale: nl })}</p>
+          {day.isLeave && <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wide">Verlof</span>}
           {day.site && <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wide">{day.site}</span>}
         </div>
-        <p className="text-xs text-slate-400 font-medium mt-1">
-          {day.startTime} - {day.endTime}
-        </p>
+        {!day.isLeave && (
+          <p className="text-xs text-slate-400 font-medium mt-1">
+            {day.startTime} - {day.endTime}
+          </p>
+        )}
         {day.note && (
           <div className="mt-1">
             <p className={`text-xs text-slate-500 italic ${!isExpanded ? "truncate" : "whitespace-pre-wrap break-words"}`}>"{day.note}"</p>

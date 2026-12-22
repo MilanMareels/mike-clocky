@@ -12,17 +12,35 @@ export async function POST(req: NextRequest) {
   await connectToDB();
 
   // Type de body die we verwachten
-  const body = (await req.json()) as { dateString: string; startTime: string; endTime: string; site: string; note: string };
-  const { dateString, startTime, endTime, site, note } = body;
+  const body = (await req.json()) as {
+    dateString: string;
+    startTime: string;
+    endTime: string;
+    site: string;
+    note: string;
+    isLeave?: boolean;
+    leaveHours?: number;
+  };
+  const { dateString, startTime, endTime, site, note, isLeave, leaveHours } = body;
 
-  const [startH, startM] = startTime.split(":").map(Number);
-  const [endH, endM] = endTime.split(":").map(Number);
+  let netHours: number;
+  if (isLeave) {
+    // Verlof telt als gewerkte uren (standaard 7,6 u/dag)
+    netHours = +(leaveHours ?? 7.6).toFixed(2);
+  } else {
+    const [startH, startM] = startTime.split(":").map(Number);
+    const [endH, endM] = endTime.split(":").map(Number);
 
-  const totalMinutes = endH * 60 + endM - (startH * 60 + startM);
-  const netMinutes = totalMinutes - 24; // 24 minuten pauze
-  const netHours = +(netMinutes / 60).toFixed(2);
+    const totalMinutes = endH * 60 + endM - (startH * 60 + startM);
+    const netMinutes = totalMinutes - 24; // 24 minuten pauze
+    netHours = +(netMinutes / 60).toFixed(2);
+  }
 
-  const workday = await WorkDay.findOneAndUpdate({ dateString }, { dateString, startTime, endTime, netHours, site, note }, { new: true, upsert: true });
+  const workday = await WorkDay.findOneAndUpdate(
+    { dateString },
+    { dateString, startTime: isLeave ? "" : startTime, endTime: isLeave ? "" : endTime, netHours, site, note, isLeave: !!isLeave },
+    { new: true, upsert: true },
+  );
 
   return NextResponse.json(workday);
 }
@@ -30,16 +48,21 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   await connectToDB();
   const body = await req.json();
-  const { _id, dateString, startTime, endTime, site, note } = body;
+  const { _id, dateString, startTime, endTime, site, note, isLeave, leaveHours } = body;
 
-  const [startH, startM] = startTime.split(":").map(Number);
-  const [endH, endM] = endTime.split(":").map(Number);
+  let netHours: number;
+  if (isLeave) {
+    netHours = +(leaveHours ?? 7.6).toFixed(2);
+  } else {
+    const [startH, startM] = startTime.split(":").map(Number);
+    const [endH, endM] = endTime.split(":").map(Number);
 
-  const totalMinutes = endH * 60 + endM - (startH * 60 + startM);
-  const netMinutes = totalMinutes - 24; // 24 minuten pauze
-  const netHours = +(netMinutes / 60).toFixed(2);
+    const totalMinutes = endH * 60 + endM - (startH * 60 + startM);
+    const netMinutes = totalMinutes - 24; // 24 minuten pauze
+    netHours = +(netMinutes / 60).toFixed(2);
+  }
 
-  const workday = await WorkDay.findByIdAndUpdate(_id, { dateString, startTime, endTime, netHours, site, note }, { new: true });
+  const workday = await WorkDay.findByIdAndUpdate(_id, { dateString, startTime: isLeave ? "" : startTime, endTime: isLeave ? "" : endTime, netHours, site, note, isLeave: !!isLeave }, { new: true });
 
   return NextResponse.json(workday);
 }
