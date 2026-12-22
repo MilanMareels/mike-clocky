@@ -7,6 +7,7 @@ export interface IWorkDay extends Document {
   netHours: number;
   site?: string;
   note?: string;
+  isLeave?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -14,11 +15,12 @@ export interface IWorkDay extends Document {
 const WorkDaySchema = new Schema<IWorkDay>(
   {
     dateString: { type: String, required: true, unique: true },
-    startTime: { type: String, required: true },
-    endTime: { type: String, required: true },
+    startTime: { type: String, required: false },
+    endTime: { type: String, required: false },
     netHours: { type: Number, required: true },
     site: { type: String, required: false },
     note: { type: String, required: false },
+    isLeave: { type: Boolean, required: false, default: false },
   },
   { timestamps: true },
 );

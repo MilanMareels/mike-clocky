@@ -11,6 +11,8 @@ export default function Home() {
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
   const [availableSites, setAvailableSites] = useState<Site[]>([]);
+  const [isLeave, setIsLeave] = useState<boolean>(false);
+  const [leaveHours, setLeaveHours] = useState<string>("7.6");
 
   useEffect(() => {
     fetch("/api/sites")
@@ -28,13 +30,22 @@ export default function Home() {
     const res = await fetch("/api/workdays", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dateString: date, startTime, endTime, site, note }),
+      body: JSON.stringify({
+        dateString: date,
+        startTime: isLeave ? "" : startTime,
+        endTime: isLeave ? "" : endTime,
+        site,
+        note,
+        isLeave,
+        leaveHours: isLeave ? parseFloat(leaveHours) : undefined,
+      }),
     });
 
     if (res.ok) {
       const data = await res.json();
-      setMessage(`Opgeslagen! Je hebt ${data.netHours} uur gewerkt vandaag.`);
+      setMessage(isLeave ? `Opgeslagen! ${data.netHours} uur verlof geregistreerd.` : `Opgeslagen! Je hebt ${data.netHours} uur gewerkt vandaag.`);
       setNote("");
+      if (isLeave) setIsLeave(false);
       setTimeout(() => setMessage(""), 3000);
     }
     setLoading(false);
@@ -58,6 +69,23 @@ export default function Home() {
       {/* box-border hier toegevoegd */}
       <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 box-border w-full">
         <form onSubmit={handleSubmit} className="space-y-5 box-border">
+          <div className="bg-slate-100 p-1 rounded-2xl flex">
+            <button
+              type="button"
+              onClick={() => setIsLeave(false)}
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${!isLeave ? "bg-white text-blue-600 shadow-sm" : "text-slate-400"}`}
+            >
+              Werkdag
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsLeave(true)}
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isLeave ? "bg-white text-blue-600 shadow-sm" : "text-slate-400"}`}
+            >
+              Verlof
+            </button>
+          </div>
+
           <div>
             <label className="block text-sm font-semibold text-slate-500 mb-2">Datum</label>
             <input
@@ -88,26 +116,44 @@ export default function Home() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-slate-500 mb-2">Start</label>
-            <input
-              type="time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              required
-              className="w-full box-border p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-slate-500 mb-2">Einde</label>
-            <input
-              type="time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              required
-              className="w-full box-border p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium"
-            />
-          </div>
+          {isLeave ? (
+            <div>
+              <label className="block text-sm font-semibold text-slate-500 mb-2">Uren verlof</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={leaveHours}
+                onChange={(e) => setLeaveHours(e.target.value)}
+                required
+                className="w-full box-border p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium"
+              />
+              <p className="text-xs text-slate-400 mt-2">💡 Verlof telt mee als gewerkte uren (standaard 7,6 u/dag).</p>
+            </div>
+          ) : (
+            <>
+              <div>
+                <label className="block text-sm font-semibold text-slate-500 mb-2">Start</label>
+                <input
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  required
+                  className="w-full box-border p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-500 mb-2">Einde</label>
+                <input
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  required
+                  className="w-full box-border p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium"
+                />
+              </div>
+            </>
+          )}
 
           <div>
             <label className="block text-sm font-semibold text-slate-500 mb-2">Notitie (optioneel)</label>
@@ -119,7 +165,7 @@ export default function Home() {
             />
           </div>
 
-          <div className="text-xs text-slate-400 bg-blue-50 p-3 rounded-xl flex items-center">💡 24 minuten pauze wordt automatisch van je totaal afgetrokken.</div>
+          {!isLeave && <div className="text-xs text-slate-400 bg-blue-50 p-3 rounded-xl flex items-center">💡 24 minuten pauze wordt automatisch van je totaal afgetrokken.</div>}
 
           <button
             type="submit"

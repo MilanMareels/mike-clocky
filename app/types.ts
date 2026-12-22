@@ -11,4 +11,5 @@ export interface WorkDayData {
   netHours: number;
   site?: string;
   note?: string;
+  isLeave?: boolean;
 }

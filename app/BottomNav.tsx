@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, CalendarDays, Settings } from "lucide-react";
+import { Home, CalendarDays, BarChart3, Sun, Settings } from "lucide-react";
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -16,6 +16,14 @@ export default function BottomNav() {
       <Link href="/overzicht" className={`flex flex-col items-center transition-colors ${pathname === "/overzicht" ? "text-blue-600" : "text-slate-400 hover:text-blue-600"}`}>
         <CalendarDays size={32} strokeWidth={pathname === "/overzicht" ? 2.5 : 2} />
         <span className="text-xs font-bold mt-1">Overzicht</span>
+      </Link>
+      <Link href="/jaaroverzicht" className={`flex flex-col items-center transition-colors ${pathname === "/jaaroverzicht" ? "text-blue-600" : "text-slate-400 hover:text-blue-600"}`}>
+        <BarChart3 size={32} strokeWidth={pathname === "/jaaroverzicht" ? 2.5 : 2} />
+        <span className="text-xs font-bold mt-1">Jaar</span>
+      </Link>
+      <Link href="/verlof" className={`flex flex-col items-center transition-colors ${pathname === "/verlof" ? "text-blue-600" : "text-slate-400 hover:text-blue-600"}`}>
+        <Sun size={32} strokeWidth={pathname === "/verlof" ? 2.5 : 2} />
+        <span className="text-xs font-bold mt-1">Verlof</span>
       </Link>
       <Link href="/instellingen" className={`flex flex-col items-center transition-colors ${pathname === "/instellingen" ? "text-blue-600" : "text-slate-400 hover:text-blue-600"}`}>
         <Settings size={32} strokeWidth={pathname === "/instellingen" ? 2.5 : 2} />
